@@ -1,0 +1,125 @@
+COMMON:
+  seed: 1234
+  device: "cuda"
+  save_dir: "./saved_models_moe"
+  pretrain_dir: "./pretrained_models"
+  data_path: "data/CPDB/"
+
+# 癌症索引映射 (与您的代码完全匹配)
+CANCER_INDICES:
+  kirc: [0, 16, 32]
+  brca: [1, 17, 33]
+  prad: [3, 19, 35]
+  stad: [4, 20, 36]
+  hnsc: [5, 21, 37]
+  luad: [6, 22, 38]
+  thca: [7, 23, 39]
+  blca: [8, 24, 40]
+  esca: [9, 25, 41]
+  lihc: [10, 26, 42]
+  ucec: [11, 27, 43]
+  coad: [12, 28, 44]
+  lusc: [13, 29, 45]
+  cesc: [14, 30, 46]
+  kirp: [15, 31, 47]
+
+# 启用训练的癌症列表
+ENABLED_CANCERS:
+# - blca
+# - brca
+# - cesc
+#  - coad
+#  - esca
+  - hnsc
+#  - kirc
+#  - kirp
+#  - lihc
+#  - luad
+#  - lusc
+#  - prad
+#  - stad
+#  - thca
+#  - ucec
+
+# 特征扩展配置
+FEATURE_EXPANSION:
+  enabled: true
+  target_dim: 64
+  cancer_feat_dim: 3
+  struct_feat_dim: 16
+
+# 训练阶段配置 (所有癌症共用)
+TRAINING_STAGES:
+  total_epochs: 500
+  stage_ratios: [0.15, 0.25, 0.60]  # 阶段1, 阶段2, 阶段3
+  eval_frequency_early: 10
+  eval_frequency_late: 20
+
+# 模型架构配置
+MODEL_ARCH:
+  # 小型模型配置 (用于大多数癌症)
+  standard:
+    input_dim: 64
+    hidden_dim: 150
+    output_dim: 50
+    projection_hidden: 150
+    projection_size: 50
+
+  # 大型模型配置 (可用于数据量大的癌症)
+  large:
+    input_dim: 64
+    hidden_dim: 300
+    output_dim: 100
+    projection_hidden: 300
+    projection_size: 100
+
+# 默认使用标准模型配置
+DEFAULT_MODEL: "standard"
+
+# MOE专家配置
+MOE:
+  num_experts: 4
+  top_k: 2
+  expert_hidden: 150
+  aux_loss_weight: 0.01
+  gate_temperature: 1.0
+
+# 优化器和训练参数
+TRAINING:
+  optimizer:
+    type: "Adam"
+    lr: 0.001
+    teacher_lr_ratio: 0.1
+
+  augmentation:
+    drop_edge_rate_1: 0.5
+    drop_edge_rate_2: 0.5
+    drop_feature_rate_1: 0.5
+    drop_feature_rate_2: 0.3
+
+  contrastive:
+    tau: 0.7
+    lambda: 0.2
+
+  pseudo_label:
+    confidence_threshold: 0.99
+    strategy: "fixed"
+    max_samples_per_class: 50
+
+  early_stopping:
+    enabled: true
+    patience: 10           # 连续20个epoch无改进
+    min_epochs: 500        # 最少训练100个epoch
+    monitor_metric: "auc"  # 监控AUC指标
+
+# 图扩散配置
+GRAPH_DIFFUSION:
+  method: "ppr"
+  ppr_alpha: 0.9
+  ppr_eps: 0.0001
+  net_avg_deg: 30
+
+# 日志配置
+LOGGING:
+  level: "INFO"
+  save_checkpoints: true
